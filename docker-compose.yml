@@ -1,8 +1,0 @@
-gateway-service:
-  build: ./gateway-service
-  container_name: gateway-service
-  ports:
-    - "8085:8085"
-  depends_on:
-    - user-service
-    - crop-service

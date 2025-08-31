@@ -1,0 +1,86 @@
+
+services:
+  mysql-container:
+    image: mysql:8.0
+    container_name: mysql-container
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: Dp@1812@
+      MYSQL_DATABASE: agrosense_users
+    ports:
+      - "3307:3306"   # host:container
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - agrosense-network
+
+  service-registry:
+    build: ../service-registry
+    container_name: service-registry
+    ports:
+      - "8761:8761"
+    networks:
+      - agrosense-network
+
+  user-service:
+    build: ../user-service
+    container_name: user-service
+    ports:
+      - "8080:8080"
+    depends_on:
+      - mysql-container
+      - service-registry
+    networks:
+      - agrosense-network
+
+  gateway-service:
+    build: ../gateway-service
+    container_name: gateway-service
+    ports:
+      - "8085:8085"
+    depends_on:
+      - user-service
+      - service-registry
+    networks:
+      - agrosense-network
+
+  # crop-service:
+  #   build: ./crop-service
+  #   container_name: crop-service
+  #   ports:
+  #     - "8082:8082"
+  #   depends_on:
+  #     - user-service
+
+  # messaging-service:
+  #   build: ./messaging-service
+  #   container_name: messaging-service
+  #   ports:
+  #     - "8083:8083"
+
+  # attendance-service:
+  #   build: ./attendance-service
+  #   container_name: attendance-service
+  #   ports:
+  #     - "8084:8084"
+
+  # labour-service:
+  #   build: ./labour-service
+  #   container_name: labour-service
+  #   ports:
+  #     - "8085:8085"
+
+  # analytics-service:
+  #   build: ./analytics-service
+  #   container_name: analytics-service
+  #   ports:
+  #     - "8086:8086"
+
+  
+
+volumes:
+  mysql_data:
+
+networks:
+  agrosense-network:
+    driver: bridge
